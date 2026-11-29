@@ -1,0 +1,63 @@
+{
+  "identity": [
+    {
+      "v_id": "H1000g22p1V",
+      "plant_id": "H1000g22p1",
+      "seed": 5791,
+      "n_units": 468,
+      "families": [
+        "format",
+        "naming"
+      ],
+      "duplication_rate": 0.25
+    },
+    {
+      "v_id": "H1000g22p2V",
+      "plant_id": "H1000g22p2",
+      "seed": 5827,
+      "n_units": 558,
+      "families": [
+        "format",
+        "naming"
+      ],
+      "duplication_rate": 0.25
+    },
+    {
+      "v_id": "H1000g22p3V",
+      "plant_id": "H1000g22p3",
+      "seed": 5738,
+      "n_units": 533,
+      "families": [
+        "format",
+        "naming"
+      ],
+      "duplication_rate": 0.25
+    },
+    {
+      "v_id": "H1000g22p4V",
+      "plant_id": "H1000g22p4",
+      "seed": 5568,
+      "n_units": 531,
+      "families": [
+        "format",
+        "naming"
+      ],
+      "duplication_rate": 0.25
+    },
+    {
+      "v_id": "H1000g22p5V",
+      "plant_id": "H1000g22p5",
+      "seed": 5945,
+      "n_units": 506,
+      "families": [
+        "format",
+        "naming"
+      ],
+      "duplication_rate": 0.25
+    }
+  ],
+  "seeds_sha256": "2ba2f2b81af11444df7237e41418c6e0faa3f4c145382f3f4a2dec894864091b",
+  "plan_sha256": "b65198f5fffc26ff3b5ec9207ebc5e47b6bfa559d5cdeb2b7a4395a2f8048c9a",
+  "taus_sha256": "5c3bea19dd2be39ef484dfb8bdf20d3dc4270ef9332df5e756eed7868fa35903",
+  "headline_n": 180
+}
