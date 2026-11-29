@@ -25,7 +25,9 @@ KEPT_LINES = 90  # the real files have 275; a smoke's have about a hundred
 def root(tmp_path: Path) -> Path:
     """A root shaped like the smoke's: the five sealed plants' question files cut to KEPT_LINES."""
     root = tmp_path / "smoke"
-    shutil.copytree(EXP0009 / "prereg", root / "prereg", ignore=shutil.ignore_patterns("E10*"))
+    # the real prereg folder gains P2's written-once files as the stage runs; a smoke root has none
+    p2_written = ("E10*", "E11*", "P2.sha256", "plan_p2.json", "PREREG_P2.md")
+    shutil.copytree(EXP0009 / "prereg", root / "prereg", ignore=shutil.ignore_patterns(*p2_written))
     (root / "inputs_p2").mkdir()
     shutil.copy(TAUS, root / "inputs_p2" / "taus.json")
     d10_lines = []
