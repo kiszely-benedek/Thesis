@@ -13,7 +13,12 @@ Of the P2 registered in PREREG A line 31 (X1/X2 on the ladder and E1-E4 on the i
 The system is V2T-A2 with the policy `cascade_v4_iso`, the frozen E9 system, unchanged (gate G0f prints `[]`).
 F1 is not run.
 
-P2 code commit: `2f8c707b1c99522469956d6b98921527ad226167`
+P2 code commit: `cd5e19faef42c897d945747b30511cfdc64e5ab6`
+
+Amendment (2026-11-29, before the E11 freeze and before any P2 plant or paid call): the code commit was re-pointed from
+`2f8c707` to the commit above. P2F's test step failed because a smoke-test fixture copied the real `prereg/` folder,
+which now holds `plan_p2.json`; the fix changes only `tests/qa/exp0009/test_p2_smoke.py`. No file under `src/`, no
+script and no input changed, so the smoke at `2f8c707` still stands (`SMOKE_P2_PASSED`).
 
 Between that commit and the E11 freeze only `docs/` and `data/runs/exp0009/prereg/` may change. E11 hashes `src`
 (without `src/plantgraph/demo`), every P1 and P2 script, `stages/`, `stages_p2/`, `inputs/`, `inputs_p2/`,
