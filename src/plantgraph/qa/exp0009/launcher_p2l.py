@@ -3,7 +3,8 @@
 Stage P2L runs the ladder (design `exp0009-p2l-ladder.md`). The shell scripts sequence work;
 every decision that needs arithmetic, hashing or parsing is a command here, so it has a test.
 This holds the free path (plan, rung list, build, question drop, common scope), the money
-commands (run cap, estimate, guard, ledger) and the freeze commands (readiness, E12, D12). A failing
+commands (run cap, estimate, guard, ledger), the freeze commands (readiness, E12, D12) and the
+report commands (ladder report, summary). A failing
 command prints `ERROR: <what was expected, found>` on stderr and exits 1.
 """
 
@@ -17,8 +18,10 @@ from pathlib import Path
 from plantgraph.qa.exp0009 import launcher_p2l_commands as c
 from plantgraph.qa.exp0009 import launcher_p2l_freeze as freeze
 from plantgraph.qa.exp0009 import launcher_p2l_money as money
+from plantgraph.qa.exp0009 import launcher_p2l_reports as reports
 
 ROOT = Path("data/runs/exp0009")
+V21_REPORT = Path("data/runs/exp0008/reports/ladder/report.json")
 Handler = Callable[[argparse.Namespace], None]
 type Sub = argparse._SubParsersAction[argparse.ArgumentParser]
 
@@ -59,6 +62,13 @@ def _freeze_path(sub: Sub) -> None:
     _add(sub, "d12", freeze.cmd_d12)
 
 
+def _report_path(sub: Sub) -> None:
+    p = _add(sub, "ladder-report", reports.cmd_ladder_report)
+    p.add_argument("--out", type=Path, required=True, help="relative to the root")
+    p = _add(sub, "p2l-summary", reports.cmd_p2l_summary)
+    p.add_argument("--v21-report", type=Path, default=V21_REPORT, help="EXP-0008's report.json")
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The command-line parser (exposed for the tests)."""
     parser = argparse.ArgumentParser(
@@ -68,6 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
     _free_path(sub)
     _money_path(sub)
     _freeze_path(sub)
+    _report_path(sub)
     return parser
 
 
