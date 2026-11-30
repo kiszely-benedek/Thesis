@@ -1,0 +1,55 @@
+{
+  "corpus_id": "H1000g22p1",
+  "policy": "cascade_v4",
+  "environment": {
+    "git_commit": "3ea01039dcfc42aeeeb13f3848db09bca372f30b",
+    "git_dirty": true,
+    "machine": {
+      "cpu_name": "AMD Ryzen 9 5900HX with Radeon Graphics",
+      "physical_cores": 8,
+      "logical_cores": 16,
+      "ram_bytes": 16541646848,
+      "os": "Windows-11-10.0.26200-SP0",
+      "python_version": "3.12.10",
+      "power_plugged": true
+    },
+    "clock": "perf_counter",
+    "clock_resolution_s": 1e-7,
+    "concurrency": null,
+    "neo4j_version": "Neo4j Kernel 2026.09.0 (enterprise)",
+    "neo4j_memory_settings": {
+      "server.memory.heap.initial_size": "512.00MiB",
+      "server.memory.heap.max_size": "1.00GiB",
+      "server.memory.pagecache.async": "false",
+      "server.memory.pagecache.directio": "false",
+      "server.memory.pagecache.flush.buffer.enabled": "false",
+      "server.memory.pagecache.flush.buffer.size_in_pages": "128",
+      "server.memory.pagecache.scan.prefetchers": "4",
+      "server.memory.pagecache.size": "512.00MiB",
+      "server.memory.query_cache.per_db_cache_num_entries": "1000",
+      "server.memory.query_cache.shared_cache_num_entries": "1000",
+      "server.memory.query_cache.sharing_enabled": "false"
+    },
+    "recorded_at": "2026-11-30T13:05:12.724506Z"
+  },
+  "stage_seconds": {
+    "rebuild": 336.68016859999625,
+    "graph_view": 0.47775669998372905,
+    "tier_runs": 0.001069099991582334,
+    "schema_text": 0.00010980002116411924,
+    "neo4j_open_check": 0.5686337000224739,
+    "item_graph": 4.744832299998961
+  },
+  "rebuild_stage_seconds": {
+    "generate": 327.6992777000123,
+    "split": 1.260809400002472,
+    "localize": 1.8990826000226662,
+    "resolve": 1.2358638000150677
+  },
+  "context_rag_build_s": 7.973396000015782,
+  "context_rag_chars": 34996279,
+  "process_baseline_bytes": 184815616,
+  "process_peak_bytes": 1690624000,
+  "neo4j_rss_bytes": 1341591552,
+  "page_cache_used_bytes": 84654355
+}

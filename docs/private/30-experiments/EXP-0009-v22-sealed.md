@@ -248,3 +248,37 @@ v2.2 plants; 900 questions per arm; two-stage cluster bootstrap (5,000 resamples
 Reading: identity variants cost the cascade 8.1 points on 1,000-sheet plants (E1). Both resolvers recover part of it (E2, E3),
 but neither brings accuracy back within the registered 3-point margin of the plain plant (E4 fails for D2 and D4). D2 is safe
 (precision 1.000) but blind to naming variants; D4 sees them but its false merges hurt unexposed questions.
+
+## Stage P2L: the ladder
+
+Registered in `data/runs/exp0009/prereg/PREREG_P2L.md` (commit 521451c; ADR-0072 with its 2026-11-30 amendment), launcher
+`data/runs/exp0009/run_p2l.sh`. Ran 2026-11-30 15:13Z–16:18Z with no stop. Sources: `reports/p2l/summary.{md,json}`,
+`reports/p2l/ladder/report.{md,json}`, `run_p2l.log`. Four untagged v2.2 rungs (2, 4, 10, 30 sheets); ContextRAG high on the
+first three (R9); acc@120 on the common-family scope; bootstrap 10,000 resamples, seed 20261101 (R10).
+
+| Rung | Sheets | n | ContextRAG | cascade | agent only | Cypher only | $/q ContextRAG | $/q cascade |
+|---|---|---|---|---|---|---|---|---|
+| H1g22 | 2 | 56 | 0.946 | 0.911 | 0.929 | 0.732 | 0.00273 | 0.00088 |
+| H3g22 | 4 | 59 | 0.898 | 0.949 | 0.966 | 0.831 | 0.00483 | 0.00069 |
+| H10g22 | 10 | 64 | 0.750 | 0.922 | 1.000 | 0.797 | 0.01598 | 0.00102 |
+| H30g22 | 30 | 64 | n/a | 0.969 | 1.000 | 0.875 | n/a | 0.00124 |
+
+| Claim | Verdict | Value |
+|---|---|---|
+| X1 (primary) | PASS | slope of Δ −0.297 per log10(sheets), 95% CI [−0.501, −0.092] over 2, 4, 10 sheets |
+| X2 | FAIL | Δ at 2 sheets +0.036 [−0.054, +0.125], n = 56; margin −0.05 |
+| X3 | reported | s_acc = H10g22 (between 4 and 10 sheets) |
+| X4 | reported | s_cost = 2 sheets ($/q ratio 3.11, 7.05, 15.73); s_lat = 10 sheets (median latency ratio 0.63, 0.68, 1.12) |
+| X5 | reported | r = 2.56 chars/token, c = 33,190 chars/sheet, W = 71 sheets; H100g22p1 (1,423,829 tokens) and H1000g22p1 (13,676,725 tokens) do not fit the 922,000-token window |
+| X6 | not run | ADR-0060 |
+
+- v2.1 → v2.2 (unpaired): X1 FAIL → PASS, X2 FAIL → FAIL. ContextRAG v2.2 is higher on every rung (0.946/0.898/0.750 vs
+  0.779/0.566/0.592).
+- Spend: P2L ledger $2.0228 of $4.03 (planned $2.7391, re-estimate $2.0873); ContextRAG at 10 sheets alone $1.1482.
+  Root: runs $24.8616 of $26.87, program $28.3737 of $35.00. Every replay identical. Machine time ≈ 1.1 h.
+- Demo database: restored at the end of P2LC (15:56Z); holds only H1000g21p1 (store_probe, 2026-11-30).
+
+Reading (the registered reading, PREREG_P2L): X2 FAIL, X1 PASS. The ContextRAG optimum is not shown to hold even at the
+smallest rung — its interval at 2 sheets reaches −0.054, just past the −0.05 margin with n = 56 — but it clearly erodes
+with size: from about +0.04 against the cascade at 2 sheets to −0.17 at 10 sheets, at 3–16× the cost, and a 100-sheet
+plant already exceeds the context window 1.5-fold.

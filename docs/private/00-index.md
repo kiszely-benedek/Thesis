@@ -128,7 +128,13 @@ Note also that the title does **not** mention the retrieval-inversion claim. Tha
 
 ## Next action
 
-**Updated 2026-11-27.** User-facing status: `ALLAPOT.md`. Latest log: `50-progress/2026-W48.md`.
+**Updated 2026-11-30.** User-facing status: `ALLAPOT.md`. Latest log: `50-progress/2026-W49.md`.
+
+**2026-11-30: EXP-0009 P2 and P2L done (`30-experiments/EXP-0009-v22-sealed.md`, "Stage P2" and "Stage P2L").**
+- P2 identity arm (ADR-0071): E1–E3 PASS, E4 FAIL for D2 and D4 (`c499c80`).
+- P2L ladder (ADR-0072): X1 PASS (slope −0.297), X2 FAIL (Δ at 2 sheets +0.036 [−0.054, +0.125]); W = 71 sheets.
+- Chapter 8 data and figures in `90-thesis/ch8-szamok.md` and `90-thesis/abrak/ch8/`; INFRA re-run on v2.2 in
+  `data/runs/exp0009/infra22/`. Next: the user's further development/test decisions, then the thesis rewrite on request.
 
 **2026-11-27: EXP-0009 done on the handbook-ruled v2.2 plants (`30-experiments/EXP-0009-v22-sealed.md`).**
 - A2 Q4 PASS: 0.899 at S100 and 0.913 at S1000. K1 FAIL again, K2, K3 and Q5 PASS.

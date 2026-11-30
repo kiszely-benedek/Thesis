@@ -1,0 +1,892 @@
+{
+  "machine_summary": "AMD Ryzen 9 5900HX with Radeon Graphics (8 cores / 16 threads), 15.4 GiB RAM, Windows-11-10.0.26200-SP0, Python 3.12.10, plugged in",
+  "git_commit": "c499c80e57909a761c86aac561b5639d358be6af",
+  "git_dirty": true,
+  "checks": [
+    {
+      "name": "M1 replay answers byte-identical to the source run",
+      "status": "flag",
+      "detail": "2 replays identical, but these fell back to the old run: cypher on H100g22p1 (S9-CYP-H100g22p1), cypher on H1000g22p1 (S9-CYP-H1000g22p1)"
+    },
+    {
+      "name": "M2 clock resolution",
+      "status": "pass",
+      "detail": "every record has a clock step of at most 1e-06 s and every replay row was timed with perf_counter"
+    },
+    {
+      "name": "M3 parts add up (db + graph API <= local; server <= client)",
+      "status": "fail",
+      "detail": "INF22-CYPDB-H100g22p1: 50 rows"
+    },
+    {
+      "name": "M4 repeat spread (max/min within x1.5)",
+      "status": "flag",
+      "detail": "repeats disagree by more than x1.5: H100g22p1 ingest.resolve (x1.71), H100g22p1 ingest.load_nodes (x1.76), H100g22p1 ingest.load_relationships (x1.77), H100g22p1 ingest.load_verify (x1.79), H100g22p1 startup.neo4j_open_check (x1.59), H1000g22p1 startup.neo4j_open_check (x3.81)"
+    },
+    {
+      "name": "M5 right corpus, right size",
+      "status": "pass",
+      "detail": "database counts equal the load plan and the load report in every repeat"
+    },
+    {
+      "name": "M6 two size sources",
+      "status": "flag",
+      "detail": "H100g22p1: the server's store.size.database metric is present in 1 of 3 repeats only | H100g22p1: the server's store.size.database metric differs from the bytes on disk by more than 10% in 1 of 1 repeats: it lags, so the bytes on disk are the figure and the metric is secondary | H1000g22p1: the server's store.size.database metric is present in 2 of 3 repeats only | H1000g22p1: the server's store.size.database metric differs from the bytes on disk by more than 10% in 2 of 2 repeats: it lags, so the bytes on disk are the figure and the metric is secondary"
+    },
+    {
+      "name": "M7 zero spend",
+      "status": "pass",
+      "detail": "no replay allowed paid calls, total spend $0"
+    },
+    {
+      "name": "Old-run rows",
+      "status": "flag",
+      "detail": "the replay missed the cache or differed from its source, so the original run's timings are shown instead: cypher on H100g22p1 (clock perf_counter; concurrency 4; no database split shown); cypher on H1000g22p1 (clock perf_counter; concurrency 4; no database split shown)"
+    },
+    {
+      "name": "Database-only rows",
+      "status": "flag",
+      "detail": "local compute of these rows is database time only (the recorded queries sent again plus the row formatting; no query-writing model call, no answer-prompt build, no answer parsing): cypher_db_only on H100g22p1, cypher_db_only on H1000g22p1. The model latency and token cost in the same row come from the source run."
+    }
+  ],
+  "footprints": [
+    {
+      "corpus_id": "H100g22p1",
+      "sizes": {
+        "sheets": 110,
+        "nodes": 8320,
+        "relationships": 28187,
+        "properties": 90273
+      },
+      "quantities": {
+        "ingest.generate": {
+          "median": 6.609432199998992,
+          "minimum": 6.549195899977349,
+          "maximum": 6.899676499975612,
+          "n_repeats": 3
+        },
+        "ingest.split": {
+          "median": 0.10958430002210662,
+          "minimum": 0.10335230000782758,
+          "maximum": 0.11502040000050329,
+          "n_repeats": 3
+        },
+        "ingest.localize": {
+          "median": 0.053075999981956556,
+          "minimum": 0.05282340000849217,
+          "maximum": 0.06921839999267831,
+          "n_repeats": 3
+        },
+        "ingest.resolve": {
+          "median": 0.06325470001320355,
+          "minimum": 0.06291300000157207,
+          "maximum": 0.10736019999603741,
+          "n_repeats": 3
+        },
+        "ingest.plan": {
+          "median": 0.46090429998002946,
+          "minimum": 0.4263726999924984,
+          "maximum": 0.4913497999950778,
+          "n_repeats": 3
+        },
+        "ingest.load_schema": {
+          "median": 0.13698589999694377,
+          "minimum": 0.12215680000372231,
+          "maximum": 0.17292889999225736,
+          "n_repeats": 3
+        },
+        "ingest.load_nodes": {
+          "median": 2.291204499982996,
+          "minimum": 1.869153500010725,
+          "maximum": 3.29627600000822,
+          "n_repeats": 3
+        },
+        "ingest.load_relationships": {
+          "median": 1.4648889000236522,
+          "minimum": 1.2686627000221051,
+          "maximum": 2.2501183999993373,
+          "n_repeats": 3
+        },
+        "ingest.load_verify": {
+          "median": 0.4814890999987256,
+          "minimum": 0.46029109999653883,
+          "maximum": 0.8242627000145148,
+          "n_repeats": 3
+        },
+        "ingest.build_total": {
+          "median": 12.05175759998383,
+          "minimum": 11.009689300030004,
+          "maximum": 13.75050569997984,
+          "n_repeats": 3
+        },
+        "store.data_bytes": {
+          "median": 6235604.0,
+          "minimum": 6235604.0,
+          "maximum": 6235604.0,
+          "n_repeats": 3
+        },
+        "store.tx_log_bytes": {
+          "median": 3165279.0,
+          "minimum": 3165279.0,
+          "maximum": 3165279.0,
+          "n_repeats": 3
+        },
+        "store.page_cache_needed_bytes": {
+          "median": 7482724.8,
+          "minimum": 7482724.8,
+          "maximum": 7482724.8,
+          "n_repeats": 3
+        },
+        "store.metrics_bytes": {
+          "median": 41960.0,
+          "minimum": 41960.0,
+          "maximum": 41960.0,
+          "n_repeats": 1
+        },
+        "startup.rebuild": {
+          "median": 7.753556799987564,
+          "minimum": 6.803281900007278,
+          "maximum": 8.111087099998258,
+          "n_repeats": 3
+        },
+        "startup.graph_view": {
+          "median": 0.04184030002215877,
+          "minimum": 0.0413342000101693,
+          "maximum": 0.042151000001467764,
+          "n_repeats": 3
+        },
+        "startup.tier_runs": {
+          "median": 0.0009498999861534685,
+          "minimum": 0.0009489000076428056,
+          "maximum": 0.0010888999968301505,
+          "n_repeats": 3
+        },
+        "startup.schema_text": {
+          "median": 0.00009899999713525176,
+          "minimum": 0.00009839999256655574,
+          "maximum": 0.00011079999967478216,
+          "n_repeats": 3
+        },
+        "startup.neo4j_open_check": {
+          "median": 0.05496119998861104,
+          "minimum": 0.0379739000054542,
+          "maximum": 0.060469299991382286,
+          "n_repeats": 3
+        },
+        "startup.item_graph": {
+          "median": 0.3780990999948699,
+          "minimum": 0.3671666999871377,
+          "maximum": 0.4673879999900237,
+          "n_repeats": 3
+        },
+        "startup.total": {
+          "median": 8.201597400009632,
+          "minimum": 7.285189199988963,
+          "maximum": 8.675818799965782,
+          "n_repeats": 3
+        },
+        "startup.without_rebuild": {
+          "median": 0.48190729998168536,
+          "minimum": 0.44804060002206825,
+          "maximum": 0.564731699967524,
+          "n_repeats": 3
+        },
+        "startup.context_rag_build": {
+          "median": 0.7985408999957144,
+          "minimum": 0.7823391999991145,
+          "maximum": 0.8200997000094503,
+          "n_repeats": 3
+        },
+        "process.baseline_bytes": {
+          "median": 184434688.0,
+          "minimum": 184139776.0,
+          "maximum": 184922112.0,
+          "n_repeats": 3
+        },
+        "process.peak_bytes": {
+          "median": 351748096.0,
+          "minimum": 351420416.0,
+          "maximum": 351866880.0,
+          "n_repeats": 3
+        },
+        "neo4j.rss_bytes": {
+          "median": 1235767296.0,
+          "minimum": 1235193856.0,
+          "maximum": 1240784896.0,
+          "n_repeats": 3
+        },
+        "neo4j.page_cache_used_bytes": {
+          "median": 40408301.0,
+          "minimum": 40408301.0,
+          "maximum": 40408301.0,
+          "n_repeats": 3
+        },
+        "memory.view_bytes": {
+          "median": 9056919.0,
+          "minimum": 9056919.0,
+          "maximum": 9056919.0,
+          "n_repeats": 1
+        },
+        "memory.item_graph_bytes": {
+          "median": 25056844.0,
+          "minimum": 25056844.0,
+          "maximum": 25056844.0,
+          "n_repeats": 1
+        },
+        "memory.traced_peak_bytes": {
+          "median": 41601715.0,
+          "minimum": 41601715.0,
+          "maximum": 41601715.0,
+          "n_repeats": 1
+        }
+      },
+      "notes": [
+        "the server's store.size.database metric is present in 1 of 3 repeats only",
+        "the server's store.size.database metric differs from the bytes on disk by more than 10% in 1 of 1 repeats: it lags, so the bytes on disk are the figure and the metric is secondary"
+      ]
+    },
+    {
+      "corpus_id": "H1000g22p1",
+      "sizes": {
+        "sheets": 921,
+        "nodes": 78339,
+        "relationships": 267426,
+        "properties": 858130
+      },
+      "quantities": {
+        "ingest.generate": {
+          "median": 360.05957159999525,
+          "minimum": 336.6216365,
+          "maximum": 365.4378826000029,
+          "n_repeats": 3
+        },
+        "ingest.split": {
+          "median": 1.2932093999988865,
+          "minimum": 1.2053402999881655,
+          "maximum": 1.311143600003561,
+          "n_repeats": 3
+        },
+        "ingest.localize": {
+          "median": 1.829729299992323,
+          "minimum": 1.7656898999994155,
+          "maximum": 1.9436961000028532,
+          "n_repeats": 3
+        },
+        "ingest.resolve": {
+          "median": 1.1643526999978349,
+          "minimum": 1.1384300999925472,
+          "maximum": 1.2859047999954782,
+          "n_repeats": 3
+        },
+        "ingest.plan": {
+          "median": 4.330299200024456,
+          "minimum": 4.172720500006108,
+          "maximum": 4.33959099999629,
+          "n_repeats": 3
+        },
+        "ingest.load_schema": {
+          "median": 0.14533030000166036,
+          "minimum": 0.13798529998166487,
+          "maximum": 0.18661420000717044,
+          "n_repeats": 3
+        },
+        "ingest.load_nodes": {
+          "median": 6.498901499988278,
+          "minimum": 6.218628500006162,
+          "maximum": 7.310274399991613,
+          "n_repeats": 3
+        },
+        "ingest.load_relationships": {
+          "median": 14.685385499993572,
+          "minimum": 12.94775039999513,
+          "maximum": 14.71387139998842,
+          "n_repeats": 3
+        },
+        "ingest.load_verify": {
+          "median": 2.106555100006517,
+          "minimum": 2.0771877999941353,
+          "maximum": 2.198218100005761,
+          "n_repeats": 3
+        },
+        "ingest.build_total": {
+          "median": 392.2018639999733,
+          "minimum": 366.61149329997716,
+          "maximum": 398.31254280000576,
+          "n_repeats": 3
+        },
+        "store.data_bytes": {
+          "median": 50051770.0,
+          "minimum": 50035534.0,
+          "maximum": 50051918.0,
+          "n_repeats": 3
+        },
+        "store.tx_log_bytes": {
+          "median": 31751196.0,
+          "minimum": 31751196.0,
+          "maximum": 31751690.0,
+          "n_repeats": 3
+        },
+        "store.page_cache_needed_bytes": {
+          "median": 60062124.0,
+          "minimum": 60042640.8,
+          "maximum": 60062301.6,
+          "n_repeats": 3
+        },
+        "store.metrics_bytes": {
+          "median": 41960.0,
+          "minimum": 41960.0,
+          "maximum": 41960.0,
+          "n_repeats": 2
+        },
+        "startup.rebuild": {
+          "median": 336.68016859999625,
+          "minimum": 333.2605146999995,
+          "maximum": 339.31411949999165,
+          "n_repeats": 3
+        },
+        "startup.graph_view": {
+          "median": 0.4714502999850083,
+          "minimum": 0.4665413999755401,
+          "maximum": 0.47775669998372905,
+          "n_repeats": 3
+        },
+        "startup.tier_runs": {
+          "median": 0.0010125000262632966,
+          "minimum": 0.0009562000050209463,
+          "maximum": 0.001069099991582334,
+          "n_repeats": 3
+        },
+        "startup.schema_text": {
+          "median": 0.00010980002116411924,
+          "minimum": 0.00010560001828707755,
+          "maximum": 0.00012489999062381685,
+          "n_repeats": 3
+        },
+        "startup.neo4j_open_check": {
+          "median": 0.2615151999925729,
+          "minimum": 0.14907669997774065,
+          "maximum": 0.5686337000224739,
+          "n_repeats": 3
+        },
+        "startup.item_graph": {
+          "median": 4.508373999997275,
+          "minimum": 4.488824000000022,
+          "maximum": 4.744832299998961,
+          "n_repeats": 3
+        },
+        "startup.total": {
+          "median": 342.47257020001416,
+          "minimum": 338.48342230002163,
+          "maximum": 344.43919269993785,
+          "n_repeats": 3
+        },
+        "startup.without_rebuild": {
+          "median": 5.222907600022154,
+          "minimum": 5.1250731999462005,
+          "maximum": 5.792401600017911,
+          "n_repeats": 3
+        },
+        "startup.context_rag_build": {
+          "median": 7.973396000015782,
+          "minimum": 7.897226100001717,
+          "maximum": 8.0763297000085,
+          "n_repeats": 3
+        },
+        "process.baseline_bytes": {
+          "median": 184393728.0,
+          "minimum": 184336384.0,
+          "maximum": 184815616.0,
+          "n_repeats": 3
+        },
+        "process.peak_bytes": {
+          "median": 1689534464.0,
+          "minimum": 1685204992.0,
+          "maximum": 1690624000.0,
+          "n_repeats": 3
+        },
+        "neo4j.rss_bytes": {
+          "median": 1337180160.0,
+          "minimum": 1333501952.0,
+          "maximum": 1341591552.0,
+          "n_repeats": 3
+        },
+        "neo4j.page_cache_used_bytes": {
+          "median": 84654355.0,
+          "minimum": 84654355.0,
+          "maximum": 84654355.0,
+          "n_repeats": 3
+        },
+        "memory.view_bytes": {
+          "median": 85603742.0,
+          "minimum": 85603742.0,
+          "maximum": 85603742.0,
+          "n_repeats": 1
+        },
+        "memory.item_graph_bytes": {
+          "median": 236803891.0,
+          "minimum": 236803891.0,
+          "maximum": 236803891.0,
+          "n_repeats": 1
+        },
+        "memory.traced_peak_bytes": {
+          "median": 390081041.0,
+          "minimum": 390081041.0,
+          "maximum": 390081041.0,
+          "n_repeats": 1
+        }
+      },
+      "notes": [
+        "the server's store.size.database metric is present in 2 of 3 repeats only",
+        "the server's store.size.database metric differs from the bytes on disk by more than 10% in 2 of 2 repeats: it lags, so the bytes on disk are the figure and the metric is secondary"
+      ]
+    }
+  ],
+  "compute": [
+    {
+      "role": "cypher_db_only",
+      "strategy": "cypher_rag_lines",
+      "corpus_id": "H100g22p1",
+      "basis": "db_replay",
+      "needs_database": true,
+      "needs_memory_graph": false,
+      "n_questions": 275,
+      "local_median_s": 0.04545820000930689,
+      "local_p90_s": 0.7136426599812694,
+      "local_max_s": 61.7676502999966,
+      "local_sum_s": 747.9470452998648,
+      "db_client_sum_s": 747.6613511999894,
+      "db_server_sum_s": 67.963,
+      "graph_api_sum_s": 0.0,
+      "other_sum_s": 0.28569409987539984,
+      "local_share_of_latency": 0.31787035194328944,
+      "token_usd_per_question": 0.0006653759090909091,
+      "n_cost_missing": 0
+    },
+    {
+      "role": "cypher_db_only",
+      "strategy": "cypher_rag_lines",
+      "corpus_id": "H1000g22p1",
+      "basis": "db_replay",
+      "needs_database": true,
+      "needs_memory_graph": false,
+      "n_questions": 275,
+      "local_median_s": 0.15628930000821128,
+      "local_p90_s": 60.57664306001388,
+      "local_max_s": 62.013198600005126,
+      "local_sum_s": 2481.446263899881,
+      "db_client_sum_s": 2481.081173600047,
+      "db_server_sum_s": 102.306,
+      "graph_api_sum_s": 0.0,
+      "other_sum_s": 0.36509029983426444,
+      "local_share_of_latency": 0.5951338047286732,
+      "token_usd_per_question": 0.0007044376909090909,
+      "n_cost_missing": 0
+    },
+    {
+      "role": "cypher",
+      "strategy": "cypher_rag_lines",
+      "corpus_id": "H100g22p1",
+      "basis": "old_run",
+      "needs_database": true,
+      "needs_memory_graph": false,
+      "n_questions": 275,
+      "local_median_s": 0.04873170010978356,
+      "local_p90_s": 0.9482762400526552,
+      "local_max_s": 62.47429079993162,
+      "local_sum_s": 759.344198499748,
+      "db_client_sum_s": null,
+      "db_server_sum_s": null,
+      "graph_api_sum_s": null,
+      "other_sum_s": null,
+      "local_share_of_latency": 0.3211584440771201,
+      "token_usd_per_question": 0.0006653759090909091,
+      "n_cost_missing": 0
+    },
+    {
+      "role": "agent",
+      "strategy": "graph_agent_lines",
+      "corpus_id": "H100g22p1",
+      "basis": "replay",
+      "needs_database": false,
+      "needs_memory_graph": true,
+      "n_questions": 275,
+      "local_median_s": 0.001129999989643693,
+      "local_p90_s": 0.04875598001526667,
+      "local_max_s": 0.14127039996674284,
+      "local_sum_s": 4.3550072002690285,
+      "db_client_sum_s": 0.0,
+      "db_server_sum_s": 0.0,
+      "graph_api_sum_s": 3.5632208000752144,
+      "other_sum_s": 0.7917864001938142,
+      "local_share_of_latency": 0.0012982682801897228,
+      "token_usd_per_question": 0.0016931856545454546,
+      "n_cost_missing": 0
+    },
+    {
+      "role": "cypher",
+      "strategy": "cypher_rag_lines",
+      "corpus_id": "H1000g22p1",
+      "basis": "old_run",
+      "needs_database": true,
+      "needs_memory_graph": false,
+      "n_questions": 275,
+      "local_median_s": 0.09309459995711222,
+      "local_p90_s": 60.43152261995711,
+      "local_max_s": 62.098496999940835,
+      "local_sum_s": 2440.167315699393,
+      "db_client_sum_s": null,
+      "db_server_sum_s": null,
+      "graph_api_sum_s": null,
+      "other_sum_s": null,
+      "local_share_of_latency": 0.5910855218175303,
+      "token_usd_per_question": 0.0007044376909090909,
+      "n_cost_missing": 0
+    },
+    {
+      "role": "agent",
+      "strategy": "graph_agent_lines",
+      "corpus_id": "H1000g22p1",
+      "basis": "replay",
+      "needs_database": false,
+      "needs_memory_graph": true,
+      "n_questions": 275,
+      "local_median_s": 0.0013201999827288091,
+      "local_p90_s": 0.38339014000957833,
+      "local_max_s": 1.9724516000133008,
+      "local_sum_s": 38.38024590074201,
+      "db_client_sum_s": 0.0,
+      "db_server_sum_s": 0.0,
+      "graph_api_sum_s": 37.15553000016371,
+      "other_sum_s": 1.2247159005783033,
+      "local_share_of_latency": 0.009785054837156566,
+      "token_usd_per_question": 0.0020557278,
+      "n_cost_missing": 0
+    }
+  ],
+  "growth": [
+    {
+      "name": "size.sheets",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 110.0,
+      "to_value": 921.0
+    },
+    {
+      "name": "size.nodes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 8320.0,
+      "to_value": 78339.0
+    },
+    {
+      "name": "size.relationships",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 28187.0,
+      "to_value": 267426.0
+    },
+    {
+      "name": "size.properties",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 90273.0,
+      "to_value": 858130.0
+    },
+    {
+      "name": "ingest.generate",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 6.609432199998992,
+      "to_value": 360.05957159999525
+    },
+    {
+      "name": "ingest.split",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.10958430002210662,
+      "to_value": 1.2932093999988865
+    },
+    {
+      "name": "ingest.localize",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.053075999981956556,
+      "to_value": 1.829729299992323
+    },
+    {
+      "name": "ingest.resolve",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.06325470001320355,
+      "to_value": 1.1643526999978349
+    },
+    {
+      "name": "ingest.plan",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.46090429998002946,
+      "to_value": 4.330299200024456
+    },
+    {
+      "name": "ingest.load_schema",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.13698589999694377,
+      "to_value": 0.14533030000166036
+    },
+    {
+      "name": "ingest.load_nodes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 2.291204499982996,
+      "to_value": 6.498901499988278
+    },
+    {
+      "name": "ingest.load_relationships",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 1.4648889000236522,
+      "to_value": 14.685385499993572
+    },
+    {
+      "name": "ingest.load_verify",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.4814890999987256,
+      "to_value": 2.106555100006517
+    },
+    {
+      "name": "ingest.build_total",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 12.05175759998383,
+      "to_value": 392.2018639999733
+    },
+    {
+      "name": "store.data_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 6235604.0,
+      "to_value": 50051770.0
+    },
+    {
+      "name": "store.tx_log_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 3165279.0,
+      "to_value": 31751196.0
+    },
+    {
+      "name": "store.page_cache_needed_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 7482724.8,
+      "to_value": 60062124.0
+    },
+    {
+      "name": "store.metrics_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 41960.0,
+      "to_value": 41960.0
+    },
+    {
+      "name": "startup.rebuild",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 7.753556799987564,
+      "to_value": 336.68016859999625
+    },
+    {
+      "name": "startup.graph_view",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.04184030002215877,
+      "to_value": 0.4714502999850083
+    },
+    {
+      "name": "startup.tier_runs",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.0009498999861534685,
+      "to_value": 0.0010125000262632966
+    },
+    {
+      "name": "startup.schema_text",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.00009899999713525176,
+      "to_value": 0.00010980002116411924
+    },
+    {
+      "name": "startup.neo4j_open_check",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.05496119998861104,
+      "to_value": 0.2615151999925729
+    },
+    {
+      "name": "startup.item_graph",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.3780990999948699,
+      "to_value": 4.508373999997275
+    },
+    {
+      "name": "startup.total",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 8.201597400009632,
+      "to_value": 342.47257020001416
+    },
+    {
+      "name": "startup.without_rebuild",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.48190729998168536,
+      "to_value": 5.222907600022154
+    },
+    {
+      "name": "startup.context_rag_build",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.7985408999957144,
+      "to_value": 7.973396000015782
+    },
+    {
+      "name": "process.baseline_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 184434688.0,
+      "to_value": 184393728.0
+    },
+    {
+      "name": "process.peak_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 351748096.0,
+      "to_value": 1689534464.0
+    },
+    {
+      "name": "neo4j.rss_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 1235767296.0,
+      "to_value": 1337180160.0
+    },
+    {
+      "name": "neo4j.page_cache_used_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 40408301.0,
+      "to_value": 84654355.0
+    },
+    {
+      "name": "memory.view_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 9056919.0,
+      "to_value": 85603742.0
+    },
+    {
+      "name": "memory.item_graph_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 25056844.0,
+      "to_value": 236803891.0
+    },
+    {
+      "name": "memory.traced_peak_bytes",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 41601715.0,
+      "to_value": 390081041.0
+    },
+    {
+      "name": "agent.local_median_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.001129999989643693,
+      "to_value": 0.0013201999827288091
+    },
+    {
+      "name": "agent.local_p90_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.04875598001526667,
+      "to_value": 0.38339014000957833
+    },
+    {
+      "name": "agent.local_sum_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 4.3550072002690285,
+      "to_value": 38.38024590074201
+    },
+    {
+      "name": "agent.token_usd_per_question",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.0016931856545454546,
+      "to_value": 0.0020557278
+    },
+    {
+      "name": "cypher.local_median_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.04873170010978356,
+      "to_value": 0.09309459995711222
+    },
+    {
+      "name": "cypher.local_p90_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.9482762400526552,
+      "to_value": 60.43152261995711
+    },
+    {
+      "name": "cypher.local_sum_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 759.344198499748,
+      "to_value": 2440.167315699393
+    },
+    {
+      "name": "cypher.token_usd_per_question",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.0006653759090909091,
+      "to_value": 0.0007044376909090909
+    },
+    {
+      "name": "cypher_db_only.local_median_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.04545820000930689,
+      "to_value": 0.15628930000821128
+    },
+    {
+      "name": "cypher_db_only.local_p90_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.7136426599812694,
+      "to_value": 60.57664306001388
+    },
+    {
+      "name": "cypher_db_only.local_sum_s",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 747.9470452998648,
+      "to_value": 2481.446263899881
+    },
+    {
+      "name": "cypher_db_only.token_usd_per_question",
+      "from_corpus": "H100g22p1",
+      "to_corpus": "H1000g22p1",
+      "from_value": 0.0006653759090909091,
+      "to_value": 0.0007044376909090909
+    }
+  ],
+  "reference_price": null,
+  "money": []
+}
