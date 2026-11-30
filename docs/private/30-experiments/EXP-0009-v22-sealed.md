@@ -206,3 +206,45 @@ The arm ran GLM 5.3 Flash on one pinned host against Luna. Both used the frozen 
 - The GLM arm covers one plant per scale (235 questions each). It is descriptive.
 - The latency results depend on the machine. The run was on mains power except during the pause.
 - Every family scores without held-out split tables. The plants have no `splits.json` (`analysis.md` notes), so there is no held-out scope in this experiment.
+
+## Stage P2: identity arm
+
+Registered in `data/runs/exp0009/prereg/PREREG_P2.md` (identity arm only; the ladder X1/X2 is deferred to P2L), decisions in
+ADR-0071, launcher `data/runs/exp0009/run_p2.sh`. Ran 2026-11-29 02:04Z to 2026-11-30 06:36Z (with two infrastructure stops and
+two user pauses, all resumed with `--from`). Sources: `data/runs/exp0009/reports/p2/summary.{md,json}`,
+`reports/p2/e2e/report.{md,json}`, `reports/p2/identity_deciders.md`, `run_p2.log`.
+
+System `cascade_v4_iso`, acc@120 on the 180-question headline scope (235 scope-R questions asked) of the five 1,000-sheet
+v2.2 plants; 900 questions per arm; two-stage cluster bootstrap (5,000 resamples, seed 1), paired by question id.
+
+| Arm | correct/n | acc@120 [95% CI] |
+|---|---|---|
+| plain (R5, P1c's `S9-*`) | 822/900 | 0.913 [0.888, 0.939] |
+| V-d0 | 749/900 | 0.832 [0.800, 0.866] |
+| V-d2 | 777/900 | 0.863 [0.831, 0.898] |
+| V-d4 | 785/900 | 0.872 [0.849, 0.897] |
+
+| Claim | Difference | Estimate [95% CI] | Rule | Verdict | Plants with pooled sign |
+|---|---|---|---|---|---|
+| E1 | V-d0 − plain | −0.081 [−0.102, −0.061] | CI upper < 0 | PASS | 5/5 |
+| E2 | V-d2 − V-d0 | +0.031 [+0.013, +0.050] | CI lower > 0 | PASS | 5/5 |
+| E3 | V-d4 − V-d0 | +0.040 [+0.011, +0.067] | CI lower > 0 | PASS | 5/5 |
+| E4 (D2) | V-d2 − plain | −0.050 [−0.073, −0.029] | CI lower > −0.03 | FAIL | 5/5 |
+| E4 (D4) | V-d4 − plain | −0.041 [−0.061, −0.022] | CI lower > −0.03 | FAIL | 5/5 |
+
+- Exposed questions (k_identity > 0, 108): plain 0.861, V-d0 0.157, V-d2 0.426, V-d4 0.769. Unexposed (792): 0.920, 0.924,
+  0.923, 0.886 (e2e/report.md). D4 recovers most exposed questions but costs accuracy elsewhere: NO_PATH drops from 50/50 to
+  35/50 under V-d4 (its false merges create paths), INSTRUMENTS_OF_ITEM 50 → 48, LOOPS_NEAR_ITEM 38 → 35.
+- Deciders (descriptive, pair level, all variants): d2 P 1.000, R 0.487–0.629, F1 0.655–0.772; d4 P 0.644–0.782, R 0.882–0.989,
+  F1 0.744–0.866; d2 recovers every format variant (F1 1.000) and no naming variant; d4 recovers naming (F1 0.947–1.000).
+  I0 = 1.000 on all five V corpora. D4: 2,027 calls, $0.2102, parse failures 0 (summary.md §2, identity_deciders.md).
+- v2.1 → v2.2 (unpaired, descriptive): plain 0.908 → 0.913, V-d0 0.823 → 0.832, V-d2 0.856 → 0.863, V-d4 0.830 → 0.872.
+- Spend: P2 ledger $3.2581 of $8.00 (P2D $0.2102, P2E $3.0478); no ceiling raise. Machine time (summary.md counts only the last
+  segment of each stage): P2F–P2D 02:08–05:52Z (3.7 h), P2E in three segments ≈ 17.5 h (07:30–07:58, 08:00–16:05,
+  18:57–03:52Z), P2END 2.7 h.
+- Demo database restored: H1000g21p1, `plant_lines`, 93,171 nodes, 312,868 relationships (`logs/demo_load.json`); the store
+  holds only H1000g21p1 (checked with `store_probe.held_corpus_ids_from_env`, 2026-11-30).
+
+Reading: identity variants cost the cascade 8.1 points on 1,000-sheet plants (E1). Both resolvers recover part of it (E2, E3),
+but neither brings accuracy back within the registered 3-point margin of the plain plant (E4 fails for D2 and D4). D2 is safe
+(precision 1.000) but blind to naming variants; D4 sees them but its false merges hurt unexposed questions.
