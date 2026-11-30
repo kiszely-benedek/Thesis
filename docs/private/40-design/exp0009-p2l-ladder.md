@@ -2,6 +2,8 @@
 
 Status: accepted (user, 2026-11-29: advance approval of the ladder ADR and the paid run up to $4.11). ADR:
 `20-decisions/ADR-0072-exp0009-p2l-ladder.md`. Points that go beyond that approval are in §14 and are **not** decided.
+Revised 2026-11-30 (ADR-0072 amendment). The frozen `sealed_set` CLI refuses the ladder ids, so the questions go
+through a wrapper, `p2l_sealed_set` (§5, §6 P2LB step 2, T19b).
 Implements: the ladder half (X1/X2) of the P2 row of `data/runs/exp0009/prereg/PREREG_A.md` line 31, which
 `prereg/PREREG_P2.md` ("Scope") deferred to this stage. Replaces, for planning, §12 of `exp0009-p2-launcher.md`. §12
 stays as the record of what was deferred. Its R1–R4 are taken here unchanged, and its §12.1 claim that P2L "sources
@@ -199,7 +201,7 @@ run_p2l.log  SMOKE_P2L_PASSED
 |---|---|
 | Ladder report, X1–X6, figure CSVs | `qa/exp0001/{report,report_load,report_cells,report_claims,report_render,ladder_stats}.py` (`build_ladder_report`, `score_corpus`, `write_report`, `parse_wall_chars`) |
 | ContextRAG prompt size, `fits_window`, `above_price_step` | `python -m plantgraph.qa.exp0001 prompt-size` (`prompt_size.py`) |
-| Question recipe | `python -m plantgraph.qa.questions.sealed_set`, `... per_family` (EXP-0008 `m4_test_plants.sh` `ladder_questions`, parameters verbatim) |
+| Question recipe | the frozen `qa/questions/sealed_set` functions (`build_pool`, `sample_sealed_set`, `build_availability`, `write_question_set`, `write_sealed_set`), called through `p2l_sealed_set` because the CLI's `require_test_corpus` refuses `H*g22` ids (ADR-0072 amendment); `python -m plantgraph.qa.questions.per_family` unchanged (no id check). The parameters are EXP-0008 `m4_test_plants.sh` `ladder_questions`, verbatim |
 | Drop set | `qa/exp0009/questions.R_UNAVAILABLE` |
 | Neo4j load, one plant, wipe first, kept Cypher copy | `qa/exp0009/load.load_a(root, plant_id, settings)` through `$L load-a --root $ROOT/p2l/ladder` |
 | Build gates | `qa/exp0009/gates.{g0c_rules,g0g,line_view}`; the frozen ingest writer `ingest.__main__._write_result` |
@@ -213,6 +215,7 @@ run_p2l.log  SMOKE_P2L_PASSED
 |---|---|
 | `p2l_plan.py` | the models of §3; `h1_seed(candidates)`; `fewest_units_reaching(target, seed)`; `build_p2l_plan(seeds, plan)`; `write_p2l_plan` (never overwrites); `read_p2l_plan` |
 | `p2l_build.py` | `build_rung(rung, ladder_root, seeds)`, a copy of `build.build_a` with the rung's config (A corpus only: no B twin, no positions); `g0c_validation_of(config)` (a copy of `gates.g0c_validation` that takes a config); `g0k_ladder(rung, ingest)` (built flags = plan's, built sheets = predicted, built process sheets = predicted; no band); `gates.json` |
+| `p2l_sealed_set.py` | `main(argv)`: a copy of `sealed_set.main`, with the same arguments plus `--plan`. The one difference is `require_ladder_corpus(corpus_id, plan)`, which accepts only the ids of `plan_p2l.json`'s rungs, in place of `require_test_corpus`. Every other step is a call to the frozen function with the CLI's parameters (ADR-0072 amendment) |
 | `p2l_questions.py` | `drop_unavailable(src, out)` (byte-identical surviving lines, returns kept and dropped counts per family); `common_families(question files)` |
 | `p2l_money.py` | the cost keys and estimate of §8; `P2L_LEDGER_CAP_USD = 4.03`; `run_cap(n, key, root)` (own cap cut to the P2L ledger left **and** the root runs ledger left); `resumed_run_cap`; `reestimate(plan, counts, prompt sizes)`; `project_ctx(...)` (the guard) |
 | `p2l_freeze.py` | `P2L_FROZEN_PATHS`; `P2L_SCOPE_SENTENCE`; the readiness rules of §6; the P2L.sha256 and D12 file lists; it writes through `p2_freeze.write_freeze` |
@@ -278,7 +281,8 @@ Every stop leaves `state/STOPPED` with `sh data/runs/exp0009/launch_p2l.sh --fro
    - the line view.
 
    A failure stops `[needs the user]`.
-2. **`once questions_<id>`**. Run `sealed_set`, then `per_family` with R4's parameters, then
+2. **`once questions_<id>`**. Run `python -m plantgraph.qa.exp0009.p2l_sealed_set` (EXP-0008's `sealed_set` arguments
+   plus `--plan prereg/plan_p2l.json`), then `per_family` with R4's parameters, then
    `$L3 ladder-drop --rung <id>`. The gates:
    - at least one question is kept on every rung;
    - no `R_UNAVAILABLE` family remains;
@@ -559,8 +563,18 @@ never Markdown. It writes:
   5. **The load reuse.** `load.load_a(root=<tmp ladder root>, plant_id, settings=None)` writes `neo4jplant/` and
      `cypcorp/plant_lines/` for a built rung (files only).
 
-### T19b — money and freeze · size M
-- **Modules:** `p2l_money.py`, `p2l_freeze.py`, and their commands.
+### T19b — money, freeze, and the question wrapper · size M (+S for the wrapper)
+- **Modules:** `p2l_money.py`, `p2l_freeze.py`, `p2l_sealed_set.py` (ADR-0072 amendment), and their commands.
+- **Order:** the wrapper comes first, so that the free question path is complete before T19d wires the launcher.
+- **The wrapper's tests:**
+  1. **Byte identity.** On a tiny dev-seed v2.2 plant, build the corpus under an id the frozen pattern accepts (e.g.
+     `H3g21`). Run the frozen `sealed_set.main` and `p2l_sealed_set.main` with the same arguments; the wrapper's plan
+     names that id. The two output folders are byte-identical: the pool's `questions.jsonl` and `availability.json`,
+     and the sealed set's `questions.jsonl`, `splits.json` and `availability.json`.
+  2. **The ladder id.** The same plant built as `H3g22` passes the wrapper, and the frozen `require_test_corpus`
+     still refuses it. This is a regression record: if the frozen check ever changes, the test shows it.
+  3. **Refusals.** The wrapper refuses an id that is not in the plan (e.g. `H3g21` against the real
+     `plan_p2l.json`, and `D100g22`), and an unreadable plan.
 - **Commands:** `run-cap`, `estimate`, `project-ctx`, `spent`, `readiness`, `freeze`, `d12`.
 - **Acceptance and tests:**
   1. **The keys and estimate.**

@@ -87,7 +87,8 @@ sheets).
   - Each run is replayed cache-only at concurrency 1. A Cypher replay may stop as a prefix (ADR-0062).
   - The cache starts empty. There are no dry runs.
 - **Questions** (R4): EXP-0008's ladder recipe, then the five pre-registered unavailable families dropped. The recipe
-  is `sealed_set` (seed 41, 500 per bin, 100 unanswerable, 20 per family, 1 per wording, sample seed 20261101), then
+  is the frozen `sealed_set` functions, called through `p2l_sealed_set` (ADR-0072 amendment: only the corpus-id
+  check differs) (seed 41, 500 per bin, 100 unanswerable, 20 per family, 1 per wording, sample seed 20261101), then
   `per_family` (splits dev-old, dev-new, held-out; 4 per family; seed 20261101). Every question is scored. The counts
   per rung are written at P2LB into `p2l/estimate.json` and hashed in `D12.sha256`.
 

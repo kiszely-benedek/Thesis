@@ -188,3 +188,39 @@ go beyond it are listed under "Open, beyond the approval" and are **not** decide
 2. **ContextRAG at 30 sheets** (R9-B, ≥ $4.57 derived): not run unless the user approves new money.
 3. **An audit of ContextRAG's wrong rows** (R12-B, about $1.1 derived, from the audit ledger): not run unless the user
    asks for a deviation.
+
+## Amendment 2026-11-30 — the question tool's corpus-id check
+
+Recorded under the same pre-approval (user, 2026-11-29); the user's 2026-11-30 "commitolj, mehet minden" covers
+proceeding with P2L. No claim, rule, plant, recipe parameter or money figure changes.
+
+**Why.** T19a found that the frozen CLI `python -m plantgraph.qa.questions.sealed_set` refuses the ladder ids.
+- Its first step, `require_test_corpus`, only accepts ids matching `H\d+(g2(d\d+)?|g21(p\d+)?(d\d+)?)?`
+  (`qa/questions/sealed_set.py` line 59). `H1g22`, `H3g22`, `H10g22` and `H30g22` do not match.
+- With the pattern widened in a test, `sealed_set` and `per_family` produce valid questions on a v2.2 untagged rung.
+  So only the id check is in the way.
+- `per_family` has no id check.
+
+**Options.**
+- **A. A wrapper module `qa/exp0009/p2l_sealed_set.py`.** Its `main` is a copy of `sealed_set.main`, with the same
+  arguments plus `--plan`. It calls the frozen `load_corpus_artifacts`, `build_pool`, `write_question_set`,
+  `sample_sealed_set`, `build_availability` and `write_sealed_set` with the CLI's parameters. Only the id check
+  differs: it replaces `require_test_corpus` with a check that the id is one of `plan_p2l.json`'s rungs. The new check
+  is stricter than the old pattern, and it keeps that pattern's purpose: never draw held-out families on a dev corpus.
+  The ladder rungs are drawn test seeds (5993, 5708), and the build already enforces that through
+  `require_drawn_test_seed`.
+- **B. A wrapper that patches `_TEST_CORPUS_ID` at run time.** This is the same code path, but it changes a frozen
+  module's state in-process. A reader of the run cannot see from the call what was accepted.
+- **C. Edit `sealed_set.py`.** This breaks E10 and E11.
+
+**Decision.** A.
+
+**Rationale.** New files only, as everywhere in P1, P2 and P2L. The questions come from the same frozen functions with
+the same parameters. A byte-identity test (design §12, T19b) proves the wrapper adds nothing but the id check.
+
+**Consequences.**
+- P2LB step 2 calls `python -m plantgraph.qa.exp0009.p2l_sealed_set`, with the EXP-0008 arguments unchanged plus
+  `--plan`.
+- The wrapper joins T19b, and E12 freezes it with the rest of `src`.
+- Revisit if the frozen `sealed_set.main` is ever found to do more than the copied steps. The byte-identity test would
+  then fail.
