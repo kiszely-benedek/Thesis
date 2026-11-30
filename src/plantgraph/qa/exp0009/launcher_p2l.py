@@ -2,7 +2,8 @@
 
 Stage P2L runs the ladder (design `exp0009-p2l-ladder.md`). The shell scripts sequence work;
 every decision that needs arithmetic, hashing or parsing is a command here, so it has a test.
-This part holds the free path: plan, rung list, build, question drop and common scope. A failing
+This holds the free path (plan, rung list, build, question drop, common scope), the money
+commands (run cap, estimate, guard, ledger) and the freeze commands (readiness, E12, D12). A failing
 command prints `ERROR: <what was expected, found>` on stderr and exits 1.
 """
 
@@ -14,6 +15,8 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from plantgraph.qa.exp0009 import launcher_p2l_commands as c
+from plantgraph.qa.exp0009 import launcher_p2l_freeze as freeze
+from plantgraph.qa.exp0009 import launcher_p2l_money as money
 
 ROOT = Path("data/runs/exp0009")
 Handler = Callable[[argparse.Namespace], None]
@@ -37,6 +40,25 @@ def _free_path(sub: Sub) -> None:
     _add(sub, "ladder-common", c.cmd_ladder_common)
 
 
+def _money_path(sub: Sub) -> None:
+    p = _add(sub, "run-cap", money.cmd_run_cap)
+    p.add_argument("--rung", required=True, help="e.g. H3g22")
+    p.add_argument("--arm", required=True, choices=("cyp", "ag", "ctx"))
+    p.add_argument("--run-dir", type=Path, help="the run's folder, when resuming it")
+    _add(sub, "estimate", money.cmd_estimate)
+    p = _add(sub, "project-ctx", money.cmd_project_ctx)
+    p.add_argument("--target", default="H10g22", help="the rung to project")
+    p.add_argument("--reference", default="H3g22", help="the rung whose spend is measured")
+    _add(sub, "spent", money.cmd_spent)
+
+
+def _freeze_path(sub: Sub) -> None:
+    p = _add(sub, "readiness", freeze.cmd_readiness)
+    p.add_argument("--smoke-passed", type=Path, help="default: <root>/SMOKE_P2L_PASSED")
+    _add(sub, "freeze", freeze.cmd_freeze)
+    _add(sub, "d12", freeze.cmd_d12)
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The command-line parser (exposed for the tests)."""
     parser = argparse.ArgumentParser(
@@ -44,6 +66,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
     _free_path(sub)
+    _money_path(sub)
+    _freeze_path(sub)
     return parser
 
 
