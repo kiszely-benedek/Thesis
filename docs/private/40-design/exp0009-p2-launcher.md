@@ -520,6 +520,15 @@ runs** (ADR-0068 decision 1). The capped dry runs of EXP-0008 M8b are what stopp
 
 ## 12. Deferred, later: the ladder (stage P2L) — NOT in this round
 
+> **Superseded for planning (architect, 2026-11-30).** The ladder is now specified in `exp0009-p2l-ladder.md`, under
+> ADR-0072. R1–R4 were taken unchanged, and their measurements were repeated with the same numbers. Two points of this
+> section do not hold and are corrected there:
+> - P2L cannot source `lib_p2_runs.sh` unchanged (§12.1): its paid run carries P2's ceiling and $8.00 ledger, and it
+>   has no ContextRAG arm and no 300 s deadline. P2L copies four functions into `lib_p2l_runs.sh` (ADR-0072 decision 7).
+> - The P2L cap is $4.03, what the registered runs ledger leaves, not a 1.5× ceiling of $4.11 (ADR-0072 decision 2).
+>
+> The text below is kept as the record of what was deferred.
+
 Nothing in this section is specified for coding now. It records (a) how the ladder is added later without touching
 the identity freeze, and (b) the ladder analysis as **deferred proposals, not accepted**.
 
