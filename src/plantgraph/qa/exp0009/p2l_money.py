@@ -8,12 +8,12 @@ the registered runs ledger is a frozen $26.87, every cap is also cut to what tha
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
-from plantgraph.qa.exp0001.prompt_size import PROMPT_FRAME_CHARS
+from plantgraph.qa.exp0001.prompt_size import PROMPT_FRAME_CHARS, PromptSize
 from plantgraph.qa.exp0008.ledger import LedgerExhausted, paid_usd_of_calls
 from plantgraph.qa.exp0009 import caps, ledger, p2_ledger
 from plantgraph.qa.exp0009.p2l_plan import P2LPlan
@@ -156,6 +156,26 @@ def require_within_ledger(estimate_usd: float) -> None:
         raise LedgerExhausted(
             f"expected an estimate of at most ${P2L_LEDGER_CAP_USD:.2f}, found ${estimate_usd:.4f}"
         )
+
+
+def window_problems(sizes: Sequence[PromptSize], plan: P2LPlan) -> list[str]:
+    """The ContextRAG rungs whose prompt is unmeasured, over the window or past the price step.
+
+    A prompt above the price step (272,000 tokens) would make the cost keys too low, so it counts.
+    """
+    measured = {size.corpus_id: size for size in sizes}
+    problems = []
+    for rung in (r for r in plan.rungs if r.contextrag):
+        size = measured.get(rung.corpus_id)
+        if size is None:
+            problems.append(f"{rung.corpus_id}: no prompt size measured")
+        elif not size.fits_window:
+            problems.append(f"{rung.corpus_id}: ~{size.est_prompt_tokens} tokens exceed the window")
+        elif size.above_price_step:
+            problems.append(
+                f"{rung.corpus_id}: ~{size.est_prompt_tokens} tokens pass the price step"
+            )
+    return problems
 
 
 # ---- the ledgers and the run cap --------------------------------------------------------------

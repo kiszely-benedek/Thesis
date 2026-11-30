@@ -41,6 +41,7 @@ def _free_path(sub: Sub) -> None:
     for name, handler in (("ladder-build", c.cmd_ladder_build), ("ladder-drop", c.cmd_ladder_drop)):
         _add(sub, name, handler).add_argument("--rung", required=True, help="e.g. H3g22")
     _add(sub, "ladder-common", c.cmd_ladder_common)
+    _add(sub, "wall-plants", c.cmd_wall_plants)
 
 
 def _money_path(sub: Sub) -> None:
@@ -48,6 +49,10 @@ def _money_path(sub: Sub) -> None:
     p.add_argument("--rung", required=True, help="e.g. H3g22")
     p.add_argument("--arm", required=True, choices=("cyp", "ag", "ctx"))
     p.add_argument("--run-dir", type=Path, help="the run's folder, when resuming it")
+    p = _add(sub, "cost-key", money.cmd_cost_key)
+    p.add_argument("--rung", required=True, help="e.g. H3g22")
+    p.add_argument("--arm", required=True, choices=("cyp", "ag", "ctx"))
+    _add(sub, "prompt-gate", money.cmd_prompt_gate)
     _add(sub, "estimate", money.cmd_estimate)
     p = _add(sub, "project-ctx", money.cmd_project_ctx)
     p.add_argument("--target", default="H10g22", help="the rung to project")

@@ -49,6 +49,11 @@ def cmd_rung_list(args: argparse.Namespace) -> None:
             print(rung.corpus_id)
 
 
+def cmd_wall_plants(args: argparse.Namespace) -> None:
+    """Print the two sealed plants whose prompt sizes X5 reads (R11), one id per line."""
+    print("\n".join(read_plan(args.root).wall_plants))
+
+
 def cmd_ladder_build(args: argparse.Namespace) -> None:
     """Build one rung and run its gates; any failed gate is an error."""
     rung = read_plan(args.root).rung(args.rung)

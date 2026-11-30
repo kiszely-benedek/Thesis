@@ -26,11 +26,28 @@ def n_questions(root: Path, rung_id: str) -> int:
     return len(path.read_text(encoding="utf-8").splitlines())
 
 
+def prompt_sizes_of(root: Path) -> list[PromptSize]:
+    """The rows of `p2l/ladder/prompt_size.json`."""
+    path = base.ladder_root(root) / PROMPT_SIZE_FILE
+    return [PromptSize.model_validate(row) for row in json.loads(path.read_text(encoding="utf-8"))]
+
+
 def prompt_chars_of(root: Path) -> dict[str, int]:
     """Each measured corpus's ContextRAG prompt size, from `p2l/ladder/prompt_size.json`."""
-    path = base.ladder_root(root) / PROMPT_SIZE_FILE
-    rows = [PromptSize.model_validate(row) for row in json.loads(path.read_text(encoding="utf-8"))]
-    return {row.corpus_id: row.prompt_chars for row in rows}
+    return {row.corpus_id: row.prompt_chars for row in prompt_sizes_of(root)}
+
+
+def cmd_cost_key(args: argparse.Namespace) -> None:
+    """Print the dollars per question the run's arm is expected to cost on the rung."""
+    print(p2l_money.COST_KEYS_USD[p2l_money.cost_key(args.arm, args.rung)])
+
+
+def cmd_prompt_gate(args: argparse.Namespace) -> None:
+    """Gate of P2LB: ContextRAG prompts fit the window and stay under the price step."""
+    problems = p2l_money.window_problems(prompt_sizes_of(args.root), base.read_plan(args.root))
+    if problems:
+        raise ValueError("expected every ContextRAG prompt to fit, found: " + "; ".join(problems))
+    print("every ContextRAG prompt fits the window and stays under the price step")
 
 
 def cmd_run_cap(args: argparse.Namespace) -> None:
